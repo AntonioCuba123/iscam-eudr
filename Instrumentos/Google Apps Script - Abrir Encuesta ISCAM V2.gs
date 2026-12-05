@@ -6,8 +6,9 @@
  * no hay respuestas, se desvincula esa hoja (se conserva, renombrada), se vincula una hoja nueva con
  * las columnas en el orden actual y se abre el formulario a respuestas.
  *
- * Ejecutar abrirEncuestaV2() una sola vez. Se detiene sin cambiar nada si el formulario ya tiene
- * respuestas. Las rutas se aseguran antes de abrir.
+ * Ejecutar abrirEncuestaV2(). Puede repetirse mientras no haya respuestas (por ejemplo, después de
+ * agregar una pregunta, para que la hoja quede con las columnas en orden); se detiene sin cambiar
+ * nada si el formulario ya tiene respuestas. Las rutas se reparan antes de abrir.
  */
 function abrirEncuestaV2() {
   var form = FormApp.openById(FORM_ID_V2);
@@ -20,7 +21,8 @@ function abrirEncuestaV2() {
   try { anterior = form.getDestinationId(); } catch (e) { anterior = null; }
   if (anterior) {
     form.removeDestination();
-    SpreadsheetApp.openById(anterior).rename('Encuesta ISCAM V2 (respuestas, desvinculada 2026-12-04)');
+    var cuando = Utilities.formatDate(new Date(), 'America/Lima', 'yyyy-MM-dd HH:mm');
+    SpreadsheetApp.openById(anterior).rename('Encuesta ISCAM V2 (respuestas, desvinculada ' + cuando + ')');
     Logger.log('Hoja anterior desvinculada y renombrada: ' + anterior);
   }
 
