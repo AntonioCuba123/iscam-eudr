@@ -24,7 +24,8 @@ var RUTAS_V2 = [
     ['Vende a otra cooperativa o central que exporta', 'Parte 2B.'],
     ['Vende a un intermediario o acopiador', 'Parte 2B.'],
     ['Vende a la industria nacional', 'Parte 2B.'],
-    ['Vende solo en el mercado nacional', 'Parte 2C.']] },
+    ['Vende en el mercado nacional', 'Parte 2C.'],
+    ['Vende solo en el mercado nacional', 'Parte 2C.']] },   // texto anterior al grupo 5
   { pregunta: 'proviene de proveedores externos', opciones: [
     ['0 %', 'Parte 5. Deforestación y trazabilidad (EUDR): legalidad'],
     ['Menos del 10 %', 'Parte 5. Proveedores externos'],
@@ -32,8 +33,12 @@ var RUTAS_V2 = [
     ['Más del 30 %', 'Parte 5. Proveedores externos'],
     ['No sabe', 'Parte 5. Proveedores externos']] },
   { pregunta: 'Se verificó si hubo pérdida de bosque', opciones: [
-    ['No verificado', 'Parte 6.'],
+    ['No se ha verificado', 'Parte 6.'],
     ['No sabe', 'Parte 6.'],
+    ['Se verificó una parte', 'Parte 5. Fuente de la verificación'],
+    ['Se verificaron todas las parcelas', 'Parte 5. Fuente de la verificación'],
+    // Textos anteriores al grupo 5:
+    ['No verificado', 'Parte 6.'],
     ['Verificación parcial', 'Parte 5. Fuente de la verificación'],
     ['Verificado sin hallazgos', 'Parte 5. Fuente de la verificación'],
     ['Casos detectados sin resolver', 'Parte 5. Fuente de la verificación'],
@@ -164,7 +169,10 @@ function probarRutas() {
         var k = it.getType() === T.MULTIPLE_CHOICE ? claveRuta(it) : null;
         if (!k) return;
         if (!(k in respuestas)) throw new Error(nombre + ': falta la respuesta para la pregunta de ruta ' + numero(it));
-        var ch = it.asMultipleChoiceItem().getChoices().filter(function (c) { return c.getValue().indexOf(respuestas[k]) === 0; })[0];
+        var alts = [].concat(respuestas[k]);   // varias formas aceptadas (texto actual y anterior)
+        var ch = it.asMultipleChoiceItem().getChoices().filter(function (c) {
+          return alts.some(function (a) { return c.getValue().indexOf(a) === 0; });
+        })[0];
         if (!ch) throw new Error(nombre + ': la opción «' + respuestas[k] + '» no existe en ' + numero(it));
         if (ch.getGotoPage()) destino = indicePagina(ch.getGotoPage());
         else if (ch.getPageNavigationType() === NAV.SUBMIT) destino = -1;
@@ -178,17 +186,17 @@ function probarRutas() {
   function obj(pares) { var o = {}; pares.forEach(function (p) { o[p[0]] = p[1]; }); return o; }
   // [nombre, respuestas, secciones por las que DEBE pasar, secciones por las que NO debe pasar]
   var perfiles = [
-    ['Exporta directamente', obj([[C, 'Sí'], [R, 'Exporta directamente'], [X, 'Más del 30'], [V, 'Verificado sin hallazgos'], [H, '3'], [E, 'Sí']]),
+    ['Exporta directamente', obj([[C, 'Sí'], [R, 'Exporta directamente'], [X, 'Más del 30'], [V, ['Se verificaron todas las parcelas', 'Verificado sin hallazgos']], [H, '3'], [E, 'Sí']]),
       ['Parte 2A.', 'Parte 3.', 'Parte 5. Proveedores', 'Parte 5. Fuente', 'Parte 7. Herramienta', 'Parte 13.', 'Datos de contacto'], ['Parte 2B.', 'Parte 2C.']],
-    ['Vende a exportadora nacional', obj([[C, 'Sí'], [R, 'Vende a una empresa exportadora'], [X, '0 %'], [V, 'No verificado'], [H, '0'], [E, 'No']]),
+    ['Vende a exportadora nacional', obj([[C, 'Sí'], [R, 'Vende a una empresa exportadora'], [X, '0 %'], [V, ['No se ha verificado', 'No verificado']], [H, '0'], [E, 'No']]),
       ['Parte 2B.', 'Parte 3.', 'Parte 6.', 'Parte 8.', 'Parte 13.'], ['Parte 2A.', 'Parte 2C.', 'Parte 5. Proveedores', 'Parte 5. Fuente', 'Parte 7. Herramienta', 'Datos de contacto']],
     ['Vende a otra cooperativa; verificó el comprador', obj([[C, 'Sí'], [R, 'Vende a otra cooperativa'], [X, 'Menos del 10'], [V, 'La verificó el comprador'], [H, '1'], [E, 'No']]),
       ['Parte 2B.', 'Parte 5. Proveedores', 'Parte 5. Fuente', 'Parte 7. Herramienta', 'Parte 13.'], ['Parte 2A.', 'Parte 2C.', 'Datos de contacto']],
     ['Vende a intermediario; no sabe si se verificó', obj([[C, 'Sí'], [R, 'Vende a un intermediario'], [X, 'No sabe'], [V, 'No sabe'], [H, '0'], [E, 'No']]),
       ['Parte 2B.', 'Parte 5. Proveedores', 'Parte 6.', 'Parte 13.'], ['Parte 2A.', 'Parte 2C.', 'Parte 5. Fuente']],
-    ['Vende a la industria nacional', obj([[C, 'Sí'], [R, 'Vende a la industria nacional'], [X, '0 %'], [V, 'No verificado'], [H, '0'], [E, 'No']]),
+    ['Vende a la industria nacional', obj([[C, 'Sí'], [R, 'Vende a la industria nacional'], [X, '0 %'], [V, ['No se ha verificado', 'No verificado']], [H, '0'], [E, 'No']]),
       ['Parte 2B.', 'Parte 3.', 'Parte 13.'], ['Parte 2A.', 'Parte 2C.']],
-    ['Solo mercado nacional', obj([[C, 'Sí'], [R, 'Vende solo en el mercado nacional'], [X, '0 %'], [V, 'No verificado'], [H, '0'], [E, 'Sí']]),
+    ['Solo mercado nacional', obj([[C, 'Sí'], [R, ['Vende en el mercado nacional', 'Vende solo en el mercado nacional']], [X, '0 %'], [V, ['No se ha verificado', 'No verificado']], [H, '0'], [E, 'Sí']]),
       ['Parte 2C.', 'Parte 3.', 'Parte 13.', 'Datos de contacto'], ['Parte 2A.', 'Parte 2B.']],
     ['No acepta participar', obj([[C, 'No']]), [], ['Parte 1.']]
   ];

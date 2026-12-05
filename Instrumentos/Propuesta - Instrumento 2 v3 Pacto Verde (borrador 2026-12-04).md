@@ -317,7 +317,11 @@ Varias prácticas las puede hacer la organización o su comprador o exportador: 
 
 ### 5.2 Canal de venta mixto
 
-La ruta (2A, 2B, 2C) sigue el canal de **mayor volumen**. Antes de ella, una pregunta de casillas registra **todos** los canales, y en 2A se pregunta si los otros compradores nacionales llevan el producto a la UE. Para el análisis, una organización es «mixta» si marca más de un canal.
+La ruta (2A, 2B, 2C) sigue el canal de **mayor volumen** (2.1, opción única). Después, una cuadrícula (2.2) ordena los **demás** canales: segundo y tercero en volumen, uso menor o no lo usa. La cuadrícula no puede decidir la ruta, porque Google Forms solo toma rutas de preguntas de opción única. En 2A se pregunta si los otros compradores nacionales llevan el producto a la UE, y la 2C.1 admite «Exporta una parte menor». Para el análisis, una organización es «mixta» si en la 2.2 marca algún canal distinto de «No lo usa».
+
+### 5.3 Verificación de pérdida de bosque
+
+La 5.15 mide **cuánto** se verificó (0 = no se ha verificado o no sabe, 1 = una parte de las parcelas, 3 = todas sin documentar, 4 = todas y documentado; «la verificó el comprador» se puntúa como en §5.1). Lo **encontrado** (sin casos, casos resueltos, casos sin resolver) va en una pregunta aparte, en la sección «Fuente de la verificación», y se reporta como alerta de riesgo, no como parte del puntaje de preparación.
 
 ## 6. Las 3 respuestas piloto
 

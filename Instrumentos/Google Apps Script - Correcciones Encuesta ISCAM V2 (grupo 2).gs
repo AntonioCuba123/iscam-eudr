@@ -35,33 +35,8 @@ function aplicarCorreccionesGrupo2() {
   }
 
   // ===== 1. Canal mixto =====
-  var T_CANALES = '¿Por qué canales vende la organización su producción?';
-  if (!existe(T_CANALES)) {
-    form.addCheckboxItem()
-      .setTitle(T_CANALES + ' Marque todos los que correspondan.')
-      .setChoiceValues(['Exporta directamente', 'Vende a una empresa exportadora nacional',
-        'Vende a otra cooperativa o central que exporta', 'Vende a un intermediario o acopiador',
-        'Vende a la industria nacional (tostadora, chocolatera u otra procesadora)',
-        'Vende en el mercado nacional, para consumo interno'])
-      .showOtherOption(true).setRequired(true);
-    log.push('+ Pregunta nueva: todos los canales de venta (casillas)');
-  }
-  ubicarAntes(T_CANALES, function () {
-    return buscar('¿Cómo vende la organización la mayor parte de su producción?').getIndex();
-  });
-  // Enunciados en dos pasos (todos los canales → el principal). Se conserva la numeración y el texto
-  // que usan los demás scripts para encontrar cada pregunta.
-  function retitular(it, titulo) {
-    var m = it.getTitle().match(/^\d+[A-C]?\.\d+\.\s+/);
-    var nuevo = (m ? m[0] : '') + titulo;
-    if (it.getTitle() !== nuevo) { it.setTitle(nuevo); log.push('~ Enunciado: ' + titulo.slice(0, 60)); }
-  }
-  var qCanales = buscar(T_CANALES);
-  retitular(qCanales, T_CANALES + ' Marque todos los que usa, aunque sea para una parte pequeña de la producción.');
-  qCanales.setHelpText('En la pregunta siguiente se le pedirá cuál de ellos es el principal.');
-  var qPrincipal = buscar('¿Cómo vende la organización la mayor parte de su producción?');
-  retitular(qPrincipal, 'Y de esos canales, ¿cuál es el principal? ¿Cómo vende la organización la mayor parte de su producción?');
-  qPrincipal.setHelpText('Marque uno solo: el canal por el que vende el mayor volumen. Según su respuesta, la encuesta le mostrará las preguntas que le corresponden.');
+  // La pregunta de casillas con todos los canales se reemplazó por una cuadrícula de orden de los
+  // canales (script del grupo 5), que también ajusta el enunciado del canal principal.
 
   var T_OTROS = 'también vende a exportadoras, cooperativas o intermediarios nacionales';
   if (!existe(T_OTROS)) {
@@ -107,6 +82,6 @@ function aplicarCorreccionesGrupo2() {
     return t !== FormApp.ItemType.PAGE_BREAK && t !== FormApp.ItemType.SECTION_HEADER;
   }).length;
   Logger.log(log.join('\n'));
-  Logger.log('Cambios aplicados: ' + log.length + '. Preguntas ahora: ' + n + ' (esperadas: 96).');
+  Logger.log('Cambios aplicados: ' + log.length + '. Preguntas ahora: ' + n + ' (esperadas: 95; el grupo 5 las lleva a 97).');
   asegurarRutas();
 }
