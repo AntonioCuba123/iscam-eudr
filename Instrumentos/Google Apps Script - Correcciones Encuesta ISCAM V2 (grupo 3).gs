@@ -109,6 +109,21 @@ function aplicarCorreccionesGrupo3() {
   // ===== 2. Acceso abierto y guardado de avances =====
   // Decisión del equipo: se acepta a cualquier persona, con cualquier correo (Gmail, Outlook u otro) o sin
   // cuenta. Por eso NO se exige iniciar sesión con Google; quien sí la tenga iniciada conserva el borrador.
+  ajustarAccesoYAviso();
+  log.push('~ Acceso abierto (sin exigir cuenta de Google) y aviso de guardado en la descripción');
+
+  Logger.log(log.join('\n'));
+  Logger.log('Cambios aplicados: ' + log.length + '. Una respuesta por usuario: ' + form.hasLimitOneResponsePerUser() + '.');
+  numerarPreguntas();
+  asegurarRutas();
+}
+
+/**
+ * Acceso abierto (cualquier correo, sin exigir cuenta de Google) y párrafo «Cómo responder» al final de
+ * la descripción. La llama también el script del grupo 2, que reescribe la descripción.
+ */
+function ajustarAccesoYAviso() {
+  var form = FormApp.openById(FORM_ID_V2);
   form.setLimitOneResponsePerUser(false);
   var GUARDADO = 'Cómo responder: no necesita una cuenta de Google; puede responder con cualquier correo (Gmail, Outlook u otro). Si tiene iniciada una sesión de Google en su navegador, sus respuestas se guardan como borrador y puede continuar más tarde desde el mismo enlace y el mismo navegador. Si no, las respuestas se pierden al cerrar la página: le recomendamos reunir antes la información y completar la encuesta en una sola sesión.';
   var desc = form.getDescription() || '';
@@ -117,12 +132,6 @@ function aplicarCorreccionesGrupo3() {
   });
   parrafos.push(GUARDADO);
   form.setDescription(parrafos.join('\n\n'));
-  log.push('~ Acceso abierto (sin exigir cuenta de Google) y aviso de guardado en la descripción');
-
-  Logger.log(log.join('\n'));
-  Logger.log('Cambios aplicados: ' + log.length + '. Una respuesta por usuario: ' + form.hasLimitOneResponsePerUser() + '.');
-  numerarPreguntas();
-  asegurarRutas();
 }
 
 /**

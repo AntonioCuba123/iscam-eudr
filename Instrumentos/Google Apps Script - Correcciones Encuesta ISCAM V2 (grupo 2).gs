@@ -49,8 +49,19 @@ function aplicarCorreccionesGrupo2() {
   ubicarAntes(T_CANALES, function () {
     return buscar('¿Cómo vende la organización la mayor parte de su producción?').getIndex();
   });
-  buscar('¿Cómo vende la organización la mayor parte de su producción?')
-    .setHelpText('Elija el canal por el que vende el mayor volumen. Según su respuesta, la encuesta le mostrará las preguntas que le corresponden.');
+  // Enunciados en dos pasos (todos los canales → el principal). Se conserva la numeración y el texto
+  // que usan los demás scripts para encontrar cada pregunta.
+  function retitular(it, titulo) {
+    var m = it.getTitle().match(/^\d+[A-C]?\.\d+\.\s+/);
+    var nuevo = (m ? m[0] : '') + titulo;
+    if (it.getTitle() !== nuevo) { it.setTitle(nuevo); log.push('~ Enunciado: ' + titulo.slice(0, 60)); }
+  }
+  var qCanales = buscar(T_CANALES);
+  retitular(qCanales, T_CANALES + ' Marque todos los que usa, aunque sea para una parte pequeña de la producción.');
+  qCanales.setHelpText('En la pregunta siguiente se le pedirá cuál de ellos es el principal.');
+  var qPrincipal = buscar('¿Cómo vende la organización la mayor parte de su producción?');
+  retitular(qPrincipal, 'Y de esos canales, ¿cuál es el principal? ¿Cómo vende la organización la mayor parte de su producción?');
+  qPrincipal.setHelpText('Marque uno solo: el canal por el que vende el mayor volumen. Según su respuesta, la encuesta le mostrará las preguntas que le corresponden.');
 
   var T_OTROS = 'también vende a exportadoras, cooperativas o intermediarios nacionales';
   if (!existe(T_OTROS)) {
@@ -88,6 +99,7 @@ function aplicarCorreccionesGrupo2() {
   ].join('\n\n'));
   buscar('¿Acepta, en nombre de la organización, participar en esta encuesta')
     .setHelpText('Las condiciones de confidencialidad y de tratamiento de datos se describen arriba. Si no acepta, el formulario se enviará sin más preguntas.');
+  ajustarAccesoYAviso();   // vuelve a poner el párrafo «Cómo responder» (script del grupo 3)
   log.push('~ Consentimiento: texto de la v2 (Ley 29733, responsable, contacto y derechos ARCO)');
 
   var n = form.getItems().filter(function (it) {
