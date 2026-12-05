@@ -210,3 +210,24 @@ function probarRutas() {
   if (errores.length) throw new Error('La prueba de rutas falló:\n' + errores.join('\n'));
   Logger.log('Prueba de rutas: todo correcto.');
 }
+
+/**
+ * Control nocturno: ejecuta asegurarRutas() todos los días entre las 2 y las 3 a. m.
+ * Si una ruta se rompió (por ejemplo, por una edición manual), la repara sola. Si algo no se puede
+ * reparar, la ejecución falla y Google envía al dueño del proyecto su aviso de errores por correo.
+ * Ejecutar una sola vez; para quitarlo, ejecutar desactivarControlNocturno().
+ */
+function activarControlNocturno() {
+  desactivarControlNocturno();
+  ScriptApp.newTrigger('asegurarRutas').timeBased().everyDays(1).atHour(2).create();
+  Logger.log('Control nocturno activado: asegurarRutas() se ejecutará todos los días entre las 2 y las 3 a. m. (' +
+    Session.getScriptTimeZone() + ').');
+}
+
+function desactivarControlNocturno() {
+  var n = 0;
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'asegurarRutas') { ScriptApp.deleteTrigger(t); n++; }
+  });
+  Logger.log('Activadores de asegurarRutas eliminados: ' + n + '.');
+}
